@@ -1,6 +1,5 @@
 package com.rahmatsobrian.screenlock
 
-import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -14,7 +13,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
@@ -32,9 +30,7 @@ import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -97,14 +93,6 @@ fun DashboardScreen(state: DashboardState, actions: DashboardActions) {
             item { StatusCard(state) }
             item { ControlsCard(state, actions) }
             item { ReliabilityCard(state, actions) }
-            item {
-                Text(
-                    "Setup guides per ROM",
-                    style = MaterialTheme.typography.titleMedium,
-                    modifier = Modifier.padding(start = 4.dp, top = 6.dp)
-                )
-            }
-            items(OEM_GUIDES, key = { it.title }) { guide -> GuideCard(guide, actions) }
             item {
                 Text(
                     "Double tap works by placing an invisible touch strip over the status bar " +
@@ -292,33 +280,6 @@ private fun ReliabilityCard(state: DashboardState, actions: DashboardActions) {
                     )
                 }
                 Switch(checked = state.autoStartConfirmed, onCheckedChange = actions.onAutoStartConfirmed)
-            }
-        }
-    }
-}
-
-// ------------------------------------------------------------------ guides
-
-@Composable
-private fun GuideCard(guide: OemGuide, actions: DashboardActions) {
-    var expanded by rememberSaveable(guide.title) { mutableStateOf(false) }
-    Card(
-        onClick = { expanded = !expanded },
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow)
-    ) {
-        Column(Modifier.padding(horizontal = 20.dp, vertical = 16.dp)) {
-            Text(guide.title, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
-            AnimatedVisibility(visible = expanded) {
-                Column(Modifier.padding(top = 10.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    guide.steps.forEachIndexed { index, step ->
-                        Text("${index + 1}. $step", style = MaterialTheme.typography.bodyMedium)
-                    }
-                    Text(
-                        "Menu names can differ slightly between ROM versions.",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                }
             }
         }
     }

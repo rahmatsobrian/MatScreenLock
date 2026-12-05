@@ -26,7 +26,7 @@ Non-root. No ads. No internet. No analytics.
 - 🔄 Cek ulang setelah reboot/update + notifikasi jika Accessibility Service mati.
 - 🎨 UI Material 3 Expressive, Dynamic Color, Light/Dark mode.
 - 🪶 Ringan: tanpa foreground service, tanpa wakelock, tanpa polling, tanpa database.
-- 📖 Panduan Auto Start & Battery Optimization: MIUI/HyperOS, ColorOS, realme UI, Funtouch OS, XOS, One UI, AOSP.
+- 🔋 Tombol pintas ke pengaturan Battery Optimization dan konfirmasi Auto Start.
 
 ## ⚙️ Cara kerja (penjelasan teknis jujur)
 
@@ -58,7 +58,7 @@ Aplikasi biasa **tidak bisa** membaca sentuhan yang masuk ke SystemUI (status ba
 3. Buka **Mat Screen Lock → Enable Accessibility** → pilih *Mat Screen Lock* → nyalakan.
 4. Tekan **Test Lock Screen** untuk memastikan layar benar-benar terkunci.
 5. Double tap status bar. 🎉
-6. Ikuti panduan ROM di dalam aplikasi (Auto Start + Battery).
+6. Di aplikasi, atur Battery Optimization ke tanpa batasan dan aktifkan Auto Start di pengaturan ROM kamu.
 
 ## 🏗️ Build lewat GitHub Actions (release only)
 
@@ -111,7 +111,6 @@ Hasilnya otomatis ditandatangani dengan `app/release-key.jks`.
 │       │   ├── SettingsRepository.kt     # SharedPreferences
 │       │   ├── SystemStatus.kt
 │       │   ├── DashboardScreen.kt
-│       │   ├── OemGuides.kt
 │       │   └── Theme.kt
 │       └── res/ (xml/accessibility_service_config.xml, ikon, tema)
 ├── build.gradle.kts
