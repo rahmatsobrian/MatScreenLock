@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Mat Screen Lock</string>
+    <string name="accessibility_description">Lets Mat Screen Lock lock your device when you double tap the status bar. It places a thin invisible touch strip over the status bar and uses the system \"Lock screen\" action. It does not read, store or send any screen content.</string>
+    <string name="notif_channel_name">Service status</string>
+    <string name="notif_channel_desc">Reminds you when the accessibility service is turned off</string>
+    <string name="notif_title">Double tap is not active</string>
+    <string name="notif_text">Tap to turn Mat Screen Lock back on in Accessibility settings.</string>
+</resources>
