@@ -51,8 +51,9 @@ class LockAccessibilityService : AccessibilityService() {
     private var overlayTouchable = true
 
     private var shadeOpen = false
-    private var statusBarVisible = true
-    private var insetsReliable = false // becomes true once the system has told us "visible" at least once
+    private var insetsVisible = true
+    private var probeVisible = true
+    private var probe: StatusBarProbeView? = null
     private var lastLockAt = 0L
     private var receiverRegistered = false
 
@@ -200,7 +201,7 @@ class LockAccessibilityService : AccessibilityService() {
             context = this,
             onDoubleTap = { lockScreen() },
             onSwipeDown = { fraction -> onSwipeDown(fraction) },
-            onStatusBarVisibility = { visible -> handler.post { onStatusBarVisibility(visible) } }
+            onStatusBarVisibility = { visible -> handler.post { onInsets(visible) } }
         )
 
         return try {
@@ -208,6 +209,7 @@ class LockAccessibilityService : AccessibilityService() {
             overlay = view
             overlayParams = params
             overlayTouchable = touchable
+            createProbe()
             view
         } catch (_: Exception) {
             null
@@ -221,9 +223,18 @@ class LockAccessibilityService : AccessibilityService() {
             } catch (_: Exception) {
             }
         }
+        probe?.let {
+            try {
+                windowManager.removeViewImmediate(it)
+            } catch (_: Exception) {
+            }
+        }
+        probe = null
         overlay = null
         overlayParams = null
         overlayTouchable = true
+        insetsVisible = true
+        probeVisible = true
     }
 
     private fun flagsFor(touchable: Boolean): Int {
@@ -237,15 +248,57 @@ class LockAccessibilityService : AccessibilityService() {
 
     private fun shouldBeTouchable(): Boolean =
         !shadeOpen &&
-            (statusBarVisible || !insetsReliable) &&
+            !statusBarHidden() &&
             powerManager.isInteractive &&
             !keyguardManager.isKeyguardLocked
 
-    private fun onStatusBarVisibility(visible: Boolean) {
-        if (visible) insetsReliable = true
-        if (statusBarVisible != visible) {
-            statusBarVisible = visible
+    /**
+     * Fullscreen / immersive detection. Two independent signals say "status bar hidden":
+     *  - window insets reported to our strip,
+     *  - the top position of the invisible probe window.
+     * A signal only counts after it has been seen reporting "visible" at least once (stored on
+     * disk), so a ROM where a signal is broken can never disable the feature permanently.
+     */
+    private fun statusBarHidden(): Boolean =
+        (!insetsVisible && settings.insetsSignalTrusted) ||
+            (!probeVisible && settings.probeSignalTrusted)
+
+    private fun onInsets(visible: Boolean) {
+        if (visible && !settings.insetsSignalTrusted) settings.insetsSignalTrusted = true
+        if (insetsVisible != visible) {
+            insetsVisible = visible
             syncOverlay()
+        }
+    }
+
+    private fun onProbeTop(topPx: Int) {
+        val visible = topPx > 0
+        if (visible && !settings.probeSignalTrusted) settings.probeSignalTrusted = true
+        if (probeVisible != visible) {
+            probeVisible = visible
+            syncOverlay()
+        }
+    }
+
+    private fun createProbe() {
+        if (probe != null) return
+        val params = WindowManager.LayoutParams(
+            WindowManager.LayoutParams.MATCH_PARENT,
+            WindowManager.LayoutParams.MATCH_PARENT,
+            WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY,
+            WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE,
+            PixelFormat.TRANSLUCENT
+        ).apply {
+            gravity = Gravity.TOP or Gravity.START
+            title = "MatScreenLock probe"
+            // Let the window reach into the cutout so top == 0 only when the status bar is hidden.
+            layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES
+        }
+        val view = StatusBarProbeView(this) { top -> handler.post { onProbeTop(top) } }
+        try {
+            windowManager.addView(view, params)
+            probe = view
+        } catch (_: Exception) {
         }
     }
 

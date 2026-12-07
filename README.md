@@ -43,7 +43,7 @@ Aplikasi biasa **tidak bisa** membaca sentuhan yang masuk ke SystemUI (status ba
 |---|---|
 | Animasi tarik shade | Shade dibuka lewat global action (langsung terbuka), bukan mengikuti jari seperti gesture asli. |
 | Deteksi shade terbuka | Berupa heuristik (jendela sistem yang tinggi). Bisa berbeda per ROM; kalau salah deteksi, double tap hanya nonaktif sementara. |
-| Fullscreen/immersive | Strip dimatikan bila sistem melaporkan status bar tersembunyi; perilaku ini bisa berbeda per ROM/versi Android. |
+| Fullscreen/immersive | Strip otomatis tidak menerima sentuhan saat status bar tersembunyi (fullscreen), jadi ketukan di tepi atas aplikasi tidak memicu lock. Dipakai dua sinyal (insets + jendela probe). Sinyal baru dipercaya setelah pernah melihat status bar tampil sekali (otomatis, saat kamu membuka layar normal). Saat status bar muncul sementara karena digeser, double tap tetap bisa mengunci. Landscape dengan status bar tetap tampil tetap berfungsi normal. Perilaku bisa berbeda per ROM. |
 | `canRetrieveWindowContent` | Dibutuhkan agar daftar jendela (untuk deteksi shade) bisa dibaca. Aplikasi **tidak membaca, menyimpan, atau mengirim** isi layar. |
 | Auto Start | Android tidak mengizinkan app mengaktifkan AccessibilityService sendiri. Pengguna harus mengaktifkannya manual; setelah itu sistem yang memulihkannya saat reboot. |
 | Android 13+ | APK di luar Play Store butuh **Allow restricted settings** (App info → ⋮) sebelum Accessibility bisa dinyalakan. |

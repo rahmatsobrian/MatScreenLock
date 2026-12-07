@@ -31,6 +31,16 @@ class SettingsRepository(context: Context) {
         get() = prefs.getBoolean(KEY_AUTOSTART, false)
         set(value) = prefs.edit().putBoolean(KEY_AUTOSTART, value).apply()
 
+    /** Learned once: the insets signal has been seen reporting "status bar visible", so it can be trusted. */
+    var insetsSignalTrusted: Boolean
+        get() = prefs.getBoolean(KEY_INSETS_TRUSTED, false)
+        set(value) = prefs.edit().putBoolean(KEY_INSETS_TRUSTED, value).apply()
+
+    /** Same for the probe-window signal. */
+    var probeSignalTrusted: Boolean
+        get() = prefs.getBoolean(KEY_PROBE_TRUSTED, false)
+        set(value) = prefs.edit().putBoolean(KEY_PROBE_TRUSTED, value).apply()
+
     var notificationPermissionAsked: Boolean
         get() = prefs.getBoolean(KEY_NOTIF_ASKED, false)
         set(value) = prefs.edit().putBoolean(KEY_NOTIF_ASKED, value).apply()
@@ -57,6 +67,8 @@ class SettingsRepository(context: Context) {
         private const val KEY_INTERVAL = "interval_ms"
         private const val KEY_SENSITIVITY = "sensitivity"
         private const val KEY_AUTOSTART = "autostart_confirmed"
+        private const val KEY_INSETS_TRUSTED = "insets_signal_trusted"
+        private const val KEY_PROBE_TRUSTED = "probe_signal_trusted"
         private const val KEY_NOTIF_ASKED = "notif_permission_asked"
     }
 }
