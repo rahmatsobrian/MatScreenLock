@@ -326,12 +326,15 @@ class LockAccessibilityService : AccessibilityService() {
         val list = windows
         if (list.isNullOrEmpty()) return false
         val minHeight = statusBarHeightPx() * 3
+        // The shade spans (almost) the whole width. A landscape navigation bar on the side is a
+        // tall system window too, but it is narrow, so it must not count as "shade open".
+        val minWidth = screenWidthPx() * 0.4f
         val bounds = Rect()
         var open = false
         for (window in list) {
             if (!open && window.type == AccessibilityWindowInfo.TYPE_SYSTEM) {
                 window.getBoundsInScreen(bounds)
-                if (bounds.top <= 0 && bounds.height() > minHeight) open = true
+                if (bounds.top <= 0 && bounds.height() > minHeight && bounds.width() >= minWidth) open = true
             }
             @Suppress("DEPRECATION")
             window.recycle()
@@ -347,9 +350,25 @@ class LockAccessibilityService : AccessibilityService() {
                 .getInsetsIgnoringVisibility(WindowInsets.Type.statusBars()).top
             if (h > 0) return h
         }
+        val landscape = resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
+        if (landscape) {
+            val land = resources.getIdentifier("status_bar_height_landscape", "dimen", "android")
+            if (land > 0) {
+                val h = resources.getDimensionPixelSize(land)
+                if (h > 0) return h
+            }
+        }
         val id = resources.getIdentifier("status_bar_height", "dimen", "android")
         return if (id > 0) resources.getDimensionPixelSize(id)
         else (24 * resources.displayMetrics.density).toInt()
+    }
+
+    private fun screenWidthPx(): Int {
+        if (Build.VERSION.SDK_INT >= 30) return windowManager.currentWindowMetrics.bounds.width()
+        val metrics = android.util.DisplayMetrics()
+        @Suppress("DEPRECATION")
+        windowManager.defaultDisplay.getRealMetrics(metrics)
+        return metrics.widthPixels
     }
 
     private fun tapSlopPx(sensitivity: Int): Float {
